@@ -23,7 +23,6 @@ public class OptionListTab implements Tab {
         this.layout = LinearLayout.horizontal();
     }
 
-    @Override
     public Component getTabTitle() {
         return this.title;
     }

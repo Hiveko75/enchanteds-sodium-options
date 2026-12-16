@@ -17,7 +17,6 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 
 public class IntegerSliderWidget extends AbstractSliderButton implements AbstractSliderButtonExtension, OptionWidget<IntegerOption>, AbstractWidgetPreventTooltipRender {
@@ -65,14 +64,14 @@ public class IntegerSliderWidget extends AbstractSliderButton implements Abstrac
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractWidgetRenderState(graphics, mouseX, mouseY, a);
+    public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        super.extractWidgetRenderState(graphics);
 
         if(this.isHovered() && Minecraft.getInstance().hasShiftDown() && this.isActive()) {
-            this.resetOverlay.extractRenderState(graphics, mouseX, mouseY, a);
+            this.resetOverlay.extractRenderState(graphics, graphics.mouseX(), graphics.mouseY(), 0f);
         }
 
-        if(this.isHoveredOrFocused()) {
+        if((this.isHovered() || this.isFocused())) {
             this.tooltipConsumer.submitTooltipContent(this.tooltipContent, this.isHovered(), this.isFocused(), this.getRectangle());
         }
     }
@@ -98,7 +97,7 @@ public class IntegerSliderWidget extends AbstractSliderButton implements Abstrac
         SteppedValidator validator = this.option.getSteppedValidator();
         int min = validator.min();
         int max = validator.max();
-        return Mth.clamp(((double) value - min) / (max - min), 0.0f, 1.0f);
+        return Math.clamp(((double) value - min) / (max - min), 0.0f, 1.0f);
     }
 
     private int getOptionValue() {

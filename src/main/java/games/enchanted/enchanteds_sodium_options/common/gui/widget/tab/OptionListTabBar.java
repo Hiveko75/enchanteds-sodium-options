@@ -15,6 +15,9 @@ import net.minecraft.client.gui.layouts.Layout;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
+import java.util.Map;
+import net.minecraft.client.gui.layouts.LinearLayout;
+import net.minecraft.network.chat.CommonComponents;
 
 //? if minecraft: >= 26.2 {
 import net.minecraft.client.gui.components.tabs.MenuTabBar;
@@ -40,23 +43,35 @@ public class OptionListTabBar
         //? if minecraft: <= 26.1 {
         /*super(width, tabManager, tabs);
         *///? } else {
-        super(0, 0, width, 24, tabManager, createButtons(tabs, tabManager), ImmutableList.copyOf(tabs));
+        super(0, 0, width, 24, tabManager, createGroups(tabs, tabManager, width), CommonComponents.EMPTY);
         //? }
         for(TabButton tab : ((TabNavigationBarAccessor) this).enchanted_sodium_options$tabButtons()) {
-            tab.setTooltip(Tooltip.create(tab.tab().getTabTitle()));
+            tab.setTooltip(Tooltip.create(tab.getMessage()));
         }
     }
 
-    private static ImmutableList<TabButton> createButtons(Iterable<Tab> tabs, TabManager tabManager) {
-        ImmutableList.Builder<TabButton> tabButtonsBuilder = ImmutableList.builder();
+    // 26.4: the bar takes its tab buttons as groups. The group class can only be made by a builder,
+    // so a small builder subclass collects the custom tab buttons the same way MenuTabBar.Builder does.
+    private static Map<TabNavigationBar.Align, TabNavigationBar.TabGroup> createGroups(Iterable<Tab> tabs, TabManager tabManager, int width) {
+        GroupCollector collector = new GroupCollector(tabManager, width);
 
         for(Tab tab : tabs) {
             if(tab instanceof OptionListTab optionListTab) {
-                tabButtonsBuilder.add(new ModInfoTabButton(tabManager, tab, 0, 24, optionListTab.getModInfo()));
+                collector.addTab(new ModInfoTabButton(tabManager, tab, 0, 24, optionListTab.getModInfo()), tab);
             }
         }
 
-        return tabButtonsBuilder.build();
+        return collector.groups();
+    }
+
+    private static final class GroupCollector extends TabNavigationBar.Builder {
+        GroupCollector(TabManager tabManager, int width) {
+            super(tabManager, 0, 0, width, 24, LinearLayout.Orientation.HORIZONTAL);
+        }
+
+        Map<TabNavigationBar.Align, TabNavigationBar.TabGroup> groups() {
+            return this.groups;
+        }
     }
 
 

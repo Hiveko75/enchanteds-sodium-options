@@ -56,13 +56,13 @@ dependencies {
 
     // Mod Menu
     if (hasProperty("deps.modmenu")) {
-        api("com.terraformersmc:modmenu:${sc.properties.get<String>("deps.modmenu")}")
+        api("maven.modrinth:modmenu:${sc.properties.get<String>("deps.modmenu")}")
     } else {
         compileOnly("com.terraformersmc:modmenu:18.0.0-alpha.8")
     }
 
     // Sodium
-    implementation("net.caffeinemc:sodium-fabric:${property("deps.sodium")}")
+    implementation("maven.modrinth:sodium:${property("deps.sodium")}")
 
     // iris
     compileOnly("maven.modrinth:iris:${property("deps.iris")}-fabric")

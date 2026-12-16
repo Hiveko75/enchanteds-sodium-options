@@ -36,7 +36,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -90,7 +90,7 @@ public class EnchantedSodiumOptionsScreen extends Screen implements TooltipConsu
         widget -> {
             this.addRenderableWidget(widget);
             if(this.searchBox != null) {
-                this.addRenderableOnly(this.searchBox);
+                ((ScreenAccessor) this).enchanteds_sodium_options$getRenderables().add(this.searchBox);
             }
         },
         widget -> {
@@ -236,7 +236,7 @@ public class EnchantedSodiumOptionsScreen extends Screen implements TooltipConsu
 
     protected void addSearchBoxRenderable() {
         if(this.searchBox == null) return;
-        this.addRenderableOnly(this.searchBox);
+        ((ScreenAccessor) this).enchanteds_sodium_options$getRenderables().add(this.searchBox);
     }
 
     protected void createDonateAndShaderWidgets() {
@@ -551,10 +551,10 @@ public class EnchantedSodiumOptionsScreen extends Screen implements TooltipConsu
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         if(ConfigOptions.USE_TABS.getValue()) {
             graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 CreateWorldScreen.TAB_HEADER_BACKGROUND,
                 0,
                 0,
@@ -566,16 +566,16 @@ public class EnchantedSodiumOptionsScreen extends Screen implements TooltipConsu
                 16
             );
         }
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(graphics);
 
         if(this.tooltipState != null) {
             TooltipRenderHelper.renderTooltip(
                 this.extractTooltipRenderState(this.tooltipState),
                 this.font,
                 graphics,
-                mouseX,
-                mouseY,
-                partialTick
+                graphics.mouseX(),
+                graphics.mouseY(),
+                0f
             );
 
             this.tooltipState = null;

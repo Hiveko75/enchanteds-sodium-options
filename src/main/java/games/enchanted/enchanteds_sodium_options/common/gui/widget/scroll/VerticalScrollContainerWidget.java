@@ -11,6 +11,7 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.narration.NarrationTrigger;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.client.gui.navigation.ScreenAxis;
 import net.minecraft.client.gui.navigation.ScreenDirection;
@@ -19,7 +20,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -104,13 +104,16 @@ public abstract class VerticalScrollContainerWidget<C extends VerticalScrollCont
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        final int mouseX = graphics.mouseX();
+        final int mouseY = graphics.mouseY();
+        final float partialTick = 0f;
         this.hoveredChild = this.isMouseOver(mouseX, mouseY) ? this.getChildAtPosition(mouseX, mouseY) : null;
         this.renderBackground(graphics, mouseX, mouseY, partialTick);
         this.enableScissor(graphics);
         this.renderChildren(graphics, mouseX, mouseY, partialTick);
         graphics.disableScissor();
-        this.extractScrollbar(graphics, mouseX, mouseY);
+        this.extractScrollbar(graphics);
         if(InputUtil.shouldShowDebugWidgetBound()) {
             graphics.outline(this.getX(), this.getY(), this.width, this.height, 0xff9f7252);
         }
@@ -301,12 +304,8 @@ public abstract class VerticalScrollContainerWidget<C extends VerticalScrollCont
 
 
     @Override
-    public NarrationPriority narrationPriority() {
-        if (this.isFocused()) {
-            return NarrationPriority.FOCUSED;
-        } else {
-            return this.hoveredChild != null ? NarrationPriority.HOVERED : NarrationPriority.NONE;
-        }
+    public NarrationPriority narrationPriority(NarrationTrigger trigger) {
+        return NarrationPriority.of(this.isFocused(), this.hoveredChild != null, trigger);
     }
 
     @Override
@@ -493,7 +492,7 @@ public abstract class VerticalScrollContainerWidget<C extends VerticalScrollCont
                 return ContainerEventHandler.super.nextFocusPath(navigationEvent);
             }
 
-            int index = Mth.clamp(indexDirection + indexOfFocus, 0, this.children().size() - 1);
+            int index = Math.clamp(indexDirection + indexOfFocus, 0, this.children().size() - 1);
 
             for (int i = index; i >= 0 && i < this.children().size(); i += indexDirection) {
                 ComponentPath componentPath = this.children().get(i).nextFocusPath(navigationEvent);
@@ -512,7 +511,7 @@ public abstract class VerticalScrollContainerWidget<C extends VerticalScrollCont
 
         void updateNarration(NarrationElementOutput output) {
             List<? extends NarratableEntry> narratableChildren = this.narratableChildren();
-            Screen.NarratableSearchResult result = Screen.findNarratableWidget(narratableChildren, this.lastNarratable);
+            Screen.NarratableSearchResult result = Screen.findNarratableWidget(narratableChildren, this.lastNarratable, output.narrationTrigger());
             if (result == null) return;
 
             if (result.priority().isTerminal()) {

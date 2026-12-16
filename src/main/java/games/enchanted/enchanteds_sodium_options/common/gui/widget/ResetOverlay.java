@@ -3,7 +3,7 @@ package games.enchanted.enchanteds_sodium_options.common.gui.widget;
 import games.enchanted.enchanteds_sodium_options.common.ModConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 
@@ -27,7 +27,7 @@ public class ResetOverlay {
 
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
         graphics.blitSprite(
-            RenderPipelines.GUI_TEXTURED,
+            GuiPipeline.TEXTURED,
             this.icon,
             widget.getX() + widget.getWidth() - WIDTH,
             widget.getY(),

@@ -29,7 +29,7 @@ public abstract class TabButtonMixin extends AbstractWidget.WithInactiveMessage 
         //? if minecraft: <= 26.1 {
         /*method = "extractFocusUnderline"
         *///? } else {
-        method = "renderFocusUnderline"
+        method = "extractFocusUnderline"
         //? }
     )
     private void enchanted_sodium_options$modifyUnderlineColour(GuiGraphicsExtractor instance, int x0, int y0, int x1, int y1, int col, Operation<Void> original) {
@@ -51,7 +51,7 @@ public abstract class TabButtonMixin extends AbstractWidget.WithInactiveMessage 
             //? if minecraft: <= 26.1 {
             /*target = "Lnet/minecraft/client/gui/components/TabButton;extractLabel(Lnet/minecraft/client/gui/ActiveTextCollector;)V"
             *///? } else {
-            target = "Lnet/minecraft/client/gui/components/tabs/MenuTabBar$MenuTabButton;renderLabel(Lnet/minecraft/client/gui/ActiveTextCollector;)V"
+            target = "Lnet/minecraft/client/gui/components/tabs/MenuTabBar$MenuTabButton;extractLabel(Lnet/minecraft/client/gui/ActiveTextCollector;)V"
             //? }
         ),
         method = "extractWidgetRenderState"

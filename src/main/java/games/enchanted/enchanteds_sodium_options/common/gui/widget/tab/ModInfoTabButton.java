@@ -8,7 +8,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.tabs.MenuTabBar;
 import net.minecraft.client.gui.components.tabs.Tab;
 import net.minecraft.client.gui.components.tabs.TabManager;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 
 public class ModInfoTabButton extends MenuTabBar.MenuTabButton {
     public static final int ICON_SIZE = 16;
@@ -17,7 +17,7 @@ public class ModInfoTabButton extends MenuTabBar.MenuTabButton {
     final VideoOptionsList.ModInfo modInfo;
 
     public ModInfoTabButton(TabManager tabManager, Tab tab, int width, int height, VideoOptionsList.ModInfo modInfo) {
-        super(tabManager, tab, width, height);
+        super(tabManager, tab, width, height, tab instanceof games.enchanted.enchanteds_sodium_options.common.gui.screen.OptionListTab optionListTab ? optionListTab.getTabTitle() : net.minecraft.network.chat.CommonComponents.EMPTY);
         this.modInfo = modInfo;
     }
 
@@ -45,7 +45,7 @@ public class ModInfoTabButton extends MenuTabBar.MenuTabButton {
 
         if(hasIcon) {
             graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 this.modInfo.iconInfo().icon(),
                 left,
                 top + (this.isSelected() ? 4 : 6),

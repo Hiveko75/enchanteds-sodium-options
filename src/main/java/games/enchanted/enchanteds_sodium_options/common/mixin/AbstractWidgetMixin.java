@@ -25,14 +25,14 @@ public abstract class AbstractWidgetMixin {
     }
     *///? } else {
     @WrapOperation(
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/AbstractWidget;extractTooltipForNextRenderPass(Lnet/minecraft/client/gui/GuiGraphicsExtractor;II)V"),
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/AbstractWidget;extractTooltipForNextRenderPass(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V"),
         method = "extractRenderState"
     )
-    private void preventTooltipRender(AbstractWidget instance, GuiGraphicsExtractor graphics, int mouseX, int mouseY, Operation<Void> original) {
+    private void preventTooltipRender(AbstractWidget instance, GuiGraphicsExtractor graphics, Operation<Void> original) {
         if(((Object) this) instanceof AbstractWidgetPreventTooltipRender extension && extension.enchanteds_sodium_options$preventTooltipRender()) {
             return;
         }
-        original.call(instance, graphics, mouseX, mouseY);
+        original.call(instance, graphics);
     }
     //? }
 }
