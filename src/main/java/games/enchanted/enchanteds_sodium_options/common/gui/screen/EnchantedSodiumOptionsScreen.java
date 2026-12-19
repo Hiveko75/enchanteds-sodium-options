@@ -114,7 +114,7 @@ public class EnchantedSodiumOptionsScreen extends Screen implements TooltipConsu
     protected final ArrayList<OptionWidget<?>> optionWidgets = new ArrayList<>();
 
     protected final ArrayList<WidgetAndPosition> searchableWidgets = new ArrayList<>();
-    protected @Nullable List<WidgetAndPosition> filteredWidgets = new ArrayList<>();
+    private String searchQuery = "";
 
     @Nullable protected TooltipState tooltipState = null;
     protected final RefreshState refreshState;
@@ -181,7 +181,6 @@ public class EnchantedSodiumOptionsScreen extends Screen implements TooltipConsu
         if(this.initialSetupDone) return;
         if(this.searchBox != null) {
             this.searchBox.setValue(this.initialSearchContent);
-//            this.performSearch(this.initialSearchContent);
         }
         if(this.tabNavigationBar != null && this.initialTabIndex >= 0) {
             this.tabNavigationBar.selectTab(this.initialTabIndex, false);
@@ -195,9 +194,9 @@ public class EnchantedSodiumOptionsScreen extends Screen implements TooltipConsu
 
         this.tabNavigationBar = new OptionListTabBar(this.width, this.tabManager, List.copyOf(this.modTabs));
         this.addRenderableWidget(this.tabNavigationBar);
+        // Selecting the first tab also adds the search box through the tab manager.
         this.tabNavigationBar.selectTab(0, false);
 
-        this.addSearchBoxRenderable();
         this.createDonateAndShaderWidgets();
         this.createFooterWidgets();
     }
@@ -672,30 +671,16 @@ public class EnchantedSodiumOptionsScreen extends Screen implements TooltipConsu
     }
 
     protected void performSearch(String query) {
-        List<WidgetAndPosition> containedInQuery = new ArrayList<>();
-
-        if(query.isEmpty()) {
-            this.filteredWidgets = null;
-            this.updateFilteredOptionAlpha();
-            return;
-        }
-
-        String lowercaseQuery = query.toLowerCase(Locale.ROOT);
-
-        for (WidgetAndPosition widgetAndPosition : this.searchableWidgets) {
-            if(widgetAndPosition.widget().getMessage().getString().toLowerCase(Locale.ROOT).contains(lowercaseQuery)) {
-                containedInQuery.add(widgetAndPosition);
-            }
-        }
-
-        this.filteredWidgets = containedInQuery;
+        this.searchQuery = query.toLowerCase(Locale.ROOT);
         this.updateFilteredOptionAlpha();
     }
 
     protected void updateFilteredOptionAlpha() {
+        float filteredAlpha = ConfigOptions.FILTERED_OPTION_OPACITY.getValue() / 100f;
         for (WidgetAndPosition widgetAndPosition : this.searchableWidgets) {
-            boolean visible = this.filteredWidgets == null || this.filteredWidgets.contains(widgetAndPosition);
-            widgetAndPosition.optionList.setWidgetAlpha(widgetAndPosition.position, visible ? 1f : ConfigOptions.FILTERED_OPTION_OPACITY.getValue() / 100f);
+            boolean visible = this.searchQuery.isEmpty() || widgetAndPosition.widget().getMessage()
+                .getString().toLowerCase(Locale.ROOT).contains(this.searchQuery);
+            widgetAndPosition.optionList.setWidgetAlpha(widgetAndPosition.position, visible ? 1f : filteredAlpha);
         }
 
         if(this.optionsList != null) {

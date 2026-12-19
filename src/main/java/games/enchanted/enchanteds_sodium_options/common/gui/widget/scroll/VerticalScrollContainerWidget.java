@@ -482,6 +482,7 @@ public abstract class VerticalScrollContainerWidget<C extends VerticalScrollCont
             if (!(navigationEvent instanceof FocusNavigationEvent.ArrowNavigation(ScreenDirection direction, @Nullable ScreenRectangle previousFocus))) {
                 return ContainerEventHandler.super.nextFocusPath(navigationEvent);
             }
+            if (this.children().isEmpty()) return null;
             if (direction == ScreenDirection.UP || direction == ScreenDirection.DOWN) return null;
 
             int indexDirection = direction == ScreenDirection.LEFT ? -1 : 1;
